@@ -1,8 +1,11 @@
 pipeline {
     agent any
 
-    stages {
+    options {
+        timestamps()
+    }
 
+    stages {
         stage('1. Checkout desde Git') {
             steps {
                 echo 'Descargando el proyecto desde GitHub...'
@@ -10,31 +13,41 @@ pipeline {
             }
         }
 
-        stage('2. Docker Compose Down') {
+        stage('2. Verificar Docker') {
+            steps {
+                echo 'Verificando Docker y Docker Compose...'
+                sh '''
+                    docker --version
+                    docker compose version
+                '''
+            }
+        }
+
+        stage('3. Docker Compose Down') {
             steps {
                 echo 'Deteniendo el despliegue anterior...'
-                bat 'docker compose down --remove-orphans'
+                sh 'docker compose down --remove-orphans || true'
             }
         }
 
-        stage('3. Docker Compose Pull') {
+        stage('4. Docker Compose Pull') {
             steps {
                 echo 'Descargando las imágenes actualizadas...'
-                bat 'docker compose pull'
+                sh 'docker compose pull'
             }
         }
 
-        stage('4. Docker Compose Up') {
+        stage('5. Docker Compose Up') {
             steps {
                 echo 'Levantando WordPress y MySQL...'
-                bat 'docker compose up -d'
+                sh 'docker compose up -d'
             }
         }
 
-        stage('5. Validar contenedores') {
+        stage('6. Validar contenedores') {
             steps {
                 echo 'Verificando los contenedores activos...'
-                bat 'docker ps'
+                sh 'docker compose ps'
             }
         }
     }
