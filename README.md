@@ -4,3 +4,7 @@
 ## Validación final
 
 El despliegue se valida mediante Docker Compose, Jenkins y el acceso al asistente de instalación de WordPress.
+
+## Estado del proyecto
+
+Proyecto validado con Docker Compose y Jenkins.
